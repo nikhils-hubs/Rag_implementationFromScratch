@@ -71,11 +71,11 @@ def format_history(history):
             conversation += f"assistant: {content}\n"
     return conversation
 
-def genai_response(user_query,context,conversation):
+def genai_response(user_query,context,conversation_history):
     interaction = client.interactions.create(
         model= "gemini-3.5-flash",
         system_instruction = "You are the helpfull asstistant. answer ONLY using provided context, if the answer is not in a context say 'Sorry, I couldn't found the context in provide document. Please ask only employer question'",
-        input= f"Context: {context}, Question: {user_query}, conversational history: {conversation} "
+        input= f"Context: {context}, Question: {user_query}, conversational history: {conversation_history} "
     )
     response_genAi = interaction.output_text
     return response_genAi
@@ -97,6 +97,7 @@ else:
 
     
 #---------------- PHASE 2 GET THE USER_QUERY AND EMBEDD IT AND SEND IT TO LLM WITH USER_QUERY ------------------
+
 def get_response_rag():
     user_query = input("Ask Anything: ")
     query_vector = model.encode([user_query]).astype("float32")
@@ -108,8 +109,8 @@ def get_response_rag():
     for i in indices[0]:
         retrieved_chunks.append(chunks[i])
     context = "\n\n".join(retrieved_chunks)
-    conversation = format_history(history)
-    final_response = genai_response(user_query,context,conversation)
+    conversation_history = format_history(history)
+    final_response = genai_response(user_query,context,conversation_history)
     make_history(user_query,final_response)
     return final_response
 
